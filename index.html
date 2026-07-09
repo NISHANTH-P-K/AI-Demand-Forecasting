@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D-Mart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="icon.png"
+</head>
+<body>
+    <aside id="sidebar">
+        <div class="brand"><span>D-Mart</span></div>
+        <nav>
+            <a class="nav-item active" onclick="router.navigate('dashboard')"><span class="nav-icon">📊</span> Dashboard</a>
+            <a class="nav-item" onclick="router.navigate('billing')"><span class="nav-icon">🛒</span> Billing / POS</a>
+            <a class="nav-item" onclick="router.navigate('inventory')"><span class="nav-icon">📦</span> Inventory</a>
+            <a class="nav-item" onclick="router.navigate('showrooms')"><span class="nav-icon">🏬</span> Showroom Stock</a>
+            <a class="nav-item" onclick="router.navigate('transfers')"><span class="nav-icon">🚚</span> Stock Transfer</a>
+            <a class="nav-item" onclick="router.navigate('forecast')"><span class="nav-icon">🤖</span> AI Forecasting</a>
+            <a class="nav-item" onclick="router.navigate('alerts')"><span class="nav-icon">🔔</span> Alerts</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                <div class="page-title" id="page-title">Dashboard</div>
+            </div>
+            <div class="user-profile"><span>Manager</span><img src="https://picsum.photos/seed/manager/40/40" class="avatar" alt="Profile"></div>
+        </header>
+
+        <div class="content-area">
+            <!-- 1. DASHBOARD -->
+            <section id="dashboard" class="section active">
+                <div class="grid-4">
+                    <div class="card stat-card"><div class="stat-title">Total Products</div><div class="stat-value" id="d-total-products">0</div><div class="stat-trend trend-up">↗ Across all branches</div></div>
+                    <div class="card stat-card"><div class="stat-title">Total Stock Value</div><div class="stat-value" id="d-stock-val">$0</div><div class="stat-trend">Current Assets</div></div>
+                    <div class="card stat-card"><div class="stat-title">Low Stock Alerts</div><div class="stat-value" id="d-low-stock" style="color: var(--danger)">0</div><div class="stat-trend trend-down">Action Required</div></div>
+                    <div class="card stat-card"><div class="stat-title">Predicted High Demand</div><div class="stat-value" id="d-high-demand">0</div><div class="stat-trend trend-up">Next 7 Days</div></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card"><h3 style="margin-bottom: 15px;">📊 Market Analysis (Sales Share)</h3><div id="market-analysis-container"></div></div>
+                    <div class="card"><h3 style="margin-bottom: 15px;">⚡ Recent Activity</h3><div class="table-container"><table><thead><tr><th>Time</th><th>Event</th><th>Status</th></tr></thead><tbody id="dashboard-activity-table"></tbody></table></div></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card"><h3 style="margin-bottom: 15px;">🏆 Top 10 Historical Sellers</h3><div id="top-historical-list" class="list-group"></div></div>
+                    <div class="card"><h3 style="margin-bottom: 15px;">🚀 Top 10 Future Demand (AI Predicted)</h3><div id="top-future-list" class="list-group"></div></div>
+                </div>
+            </section>
+
+            <!-- 2. BILLING -->
+            <section id="billing" class="section">
+                <div class="billing-layout">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px;">Point of Sale</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="barcode-input" placeholder="Scan Barcode / Enter Product ID..." autofocus>
+                            <button class="btn btn-primary" onclick="billing.addItem()">Scan</button>
+                        </div>
+                        <div class="table-container" style="margin-top: 20px;"><table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th>Action</th></tr></thead><tbody id="bill-table"></tbody></table></div>
+                    </div>
+                    <div class="card">
+                        <h3>Order Summary</h3>
+                        <div style="margin-top: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span>Subtotal</span><span id="bill-subtotal">$0.00</span></div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span>Tax (5%)</span><span id="bill-tax">$0.00</span></div>
+                            <div class="bill-total" id="bill-total">$0.00</div>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="billing.checkout()">Complete Payment</button>
+                            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="billing.clear()">Clear Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. INVENTORY -->
+            <section id="inventory" class="section">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                        <h3>Inventory Management</h3>
+                        <select style="width: 200px; margin-bottom: 0;" id="inv-showroom-filter" onchange="inventory.render()"><option value="all">All Showrooms</option><option value="Main Street">Main Street</option><option value="West End">West End</option><option value="Mall Plaza">Mall Plaza</option><option value="North Station">North Station</option></select>
+                    </div>
+                    <div class="table-container"><table><thead><tr><th>ID</th><th>Product Name</th><th>Category</th><th>Showroom</th><th onclick="inventory.sort('stock')" style="cursor: pointer;">Stock ↕</th><th onclick="inventory.sort('orders')" style="cursor: pointer;">Orders ↕</th><th>Status</th></tr></thead><tbody id="inventory-table"></tbody></table></div>
+                </div>
+            </section>
+
+            <!-- 4. SHOWROOMS -->
+            <section id="showrooms" class="section">
+                <div class="card"><h3>Multi-Branch Stock Overview</h3><p style="color: var(--text-light); margin-bottom: 20px;">Comparison of stock levels across all 4 showrooms.</p><div class="table-container"><table id="showroom-matrix"></table></div></div>
+            </section>
+
+            <!-- 5. TRANSFERS -->
+            <section id="transfers" class="section">
+                <div class="grid-4">
+                    <div class="card" style="grid-column: span 1;">
+                        <h3>New Transfer Request</h3><p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px;">Move stock from overstocked to understocked branches.</p>
+                        <label>Source Showroom</label><select id="tf-source"></select><label>Destination Showroom</label><select id="tf-dest"></select><label>Product ID</label><select id="tf-product"></select><label>Quantity</label><input type="number" id="tf-qty" min="1" value="10"><button class="btn btn-primary" style="width: 100%;" onclick="transfers.createRequest()">Initiate Transfer</button>
+                    </div>
+                    <div class="card" style="grid-column: span 3;">
+                        <h3>Transfer Requests</h3><div class="table-container"><table><thead><tr><th>ID</th><th>Product</th><th>From → To</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead><tbody id="transfers-table"></tbody></table></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. FORECAST -->
+            <section id="forecast" class="section">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><h3>AI Demand Forecasting</h3><p style="color: var(--text-light); font-size: 0.9rem;">Using <strong>Prophet (Time-Series)</strong> and <strong>Linear Regression</strong> to predict next 14 days demand.</p></div>
+                        <button class="btn btn-primary" onclick="forecast.runModel()">🔄 Run AI Model</button>
+                    </div>
+                    <div style="margin: 20px 0; display: flex; gap: 20px;">
+                        <select id="forecast-product" onchange="forecast.runModel()" style="max-width: 300px;"></select>
+                        <div style="display: flex; gap: 15px; align-items: center;"><span style="font-size: 0.8rem; display: flex; align-items: center;"><span style="width: 10px; height: 2px; background: var(--secondary); display: inline-block; margin-right: 5px;"></span> Historical</span><span style="font-size: 0.8rem; display: flex; align-items: center;"><span style="width: 10px; height: 2px; background: var(--primary); display: inline-block; border-bottom: 2px dashed var(--primary); margin-right: 5px;"></span> AI Prediction</span></div>
+                    </div>
+                    <div class="chart-container" id="forecast-chart"></div>
+                    <div id="ai-insights" style="margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 6px; border-left: 4px solid var(--primary);"><strong>AI Insight:</strong> <span id="ai-text">Select a product and run model to see insights.</span></div>
+                </div>
+            </section>
+
+            <!-- 7. ALERTS -->
+            <section id="alerts" class="section"><div class="card"><h3>System Alerts & Notifications</h3><div id="alerts-list" style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;"></div></div></section>
+        </div>
+    </main>
+
+    <div class="toast-container" id="toast-container"></div>
+    <script src="app.js"></script>
+</body>
+</html>
